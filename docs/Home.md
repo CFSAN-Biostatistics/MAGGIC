@@ -1,27 +1,32 @@
-# MAGGIC
+## From reads to MAGs
 
-MAGGIC (**M**etagenomically **A**ssembled **G**enome **G**eneration with **I**ntegrated **C**lassification) is an automated workflow for the generation and refinement of Metagenome-Assembled Genomes (MAGs) from metagenomic sequencing data.
+`MAGGIC` groups contigs from each metagenomic assembly into bins and reports the evidence for each bin's classification. A bin may represent part of a bacterial or archaeal genome, a nearly complete metagenome-assembled genome (MAG) or sequences associated with plasmids or viruses. Use `maggic` for short reads and `maggic_lr` for long reads.
 
-It integrates multiple binning algorithms (`VAMB`, `SemiBin2`, `MetaBat 2`) followed by consensus-based bin refinement with `Binette`, taxonomic classification with `GTDB-Tk`, mobile genetic element detection with `geNomad`, and antimicrobial resistance gene profiling with `AMRFinderPlus`.
+To interpret a report, start with [one example bin](Reading-a-MAGGIC-Result#example-bin). It is classified as chromosomal despite High plasmid signal uniformity and a viral score of 0.998. The example shows which sequences contribute to each measurement.
 
-MAGGIC supports both **short-read** (`--pipeline maggic`) and **long-read** (`--pipeline maggic_lr`) metagenomic sequencing data.
+To plan an analysis, see [From Reads to MAGs](From-Reads-to-MAGs) for the workflow and [Installation Requirements](Installation-Requirements) for setup.
 
-![MAGGIC Pipeline Overview](assets/maggic_pipeline_diagram.svg)
+## Understanding results
 
-## Contents
+- [Understanding `MAGGIC`](Understanding-MAGGIC): distinguish estimated completeness, assignment confidence, prediction strength and extent.
+- [Results overview](Results-Overview): find the `MultiQC` summaries, TSVs and all 30 columns.
+- [Genome quality and taxonomy](Genome-Quality-and-Taxonomy): interpret completeness, contamination, ANI and alignment fraction.
+- [Bin classification](Bin-Classification): compare four measured examples and follow the decision tree.
+- [Plasmid and virus metrics](Plasmid-Virus-Metrics): compare prediction counts, fractions, uniformity and proviral regions.
+- [AMR gene profiling](AMR-Profiling): distinguish hit counts from gene symbols and phenotypes.
+- [Coverage and abundance](Coverage-and-Abundance): compare a bin across samples.
+- [`MAGGIC` plots](MAGGIC-Plots): read the axes, percentages and denominators.
 
-- [1. Installation Requirements](Installation-Requirements)
-- [2. Database Requirements](Database-Requirements)
-- [3. Usage Examples](Usage-Examples)
-  - [3.1. Multi-Sample Binning](Multi-Sample-Binning)
-  - [3.2. CLI Reference](CLI-Reference)
-- [4. Results Overview](Results-Overview)
-  - [4.1. Bin Classification](Bin-Classification)
-  - [4.2. Plasmid & Virus Metrics](Plasmid-Virus-Metrics)
-  - [4.3. AMR Profiling](AMR-Profiling)
-  - [4.4. MAGGIC Plots](MAGGIC-Plots)
-- [5. Future Roadmap](#future-roadmap)
+## Running `MAGGIC`
 
-## Future Roadmap
+Use these guides to prepare and run an analysis:
 
-- 06/04/2026: Will address BAM low depth issues in later versions. <1% mapped && <100K reads && <5000 contigs will be filtered out.
+- [Installation](Installation-Requirements)
+- [Databases](Database-Requirements)
+- [Usage examples](Usage-Examples)
+- [CLI reference](CLI-Reference)
+- [Multi-sample binning](Multi-Sample-Binning)
+
+## Future roadmap
+
+A proposed low-depth screen would consider mappings with fewer than 1% of reads mapped, fewer than 100,000 reads and fewer than 5,000 contigs. `MAGGIC` does not use this proposed screen to classify bins.

@@ -1,68 +1,84 @@
-The primary outputs are produced by [`bin/maggic_results.py`](https://github.com/CFSAN-Biostatistics/MAGGIC/blob/main/bin/maggic_results.py), which aggregates quality metrics, taxonomic classification, mobile genetic element detection, and AMR profiling from all binning tools into structured results.
+Start with **`maggic_results/maggic-results.tsv`**. Each row describes one recovered bin, including bins without a taxonomic assignment. Use `Name` to follow that bin across files. Several bins can share a taxonomic assignment. A row does not necessarily represent a distinct organism or a complete genome.
 
-## `MultiQC` HTML Report
+To interpret a row in the full table:
 
-MAGGIC generates an interactive `MultiQC` HTML report consolidating all pipeline outputs into a single browsable file.
+- [Read an example row](Reading-a-MAGGIC-Result#example-bin)
+- [Interpret the labels](Understanding-MAGGIC)
+- [Look up a column](#column-reference)
 
-![MAGGIC Data Summary](assets/maggic_datasum_cards.png)
+## `MultiQC` report
 
-The **Data Summary** cards provide a quick overview:
+![MultiQC summary cards for bin classifications, bacterial confidence, annotations and taxa](assets/maggic_datasum_cards.png)
 
-- **Bin Classification**: Total bins detected, breakdown by bin type (Chromosome, Plasmid, Mixed, Virus MAGs)
-- **Bacterial Confidence**: High/Medium/Low confidence bins based on `CheckM2` quality thresholds
-- **Antimicrobial Resistance**: Total AMR genes detected and unique AMR classes
-- **Top 10 Taxa**: Most abundant genera across all bins
+- **Bin Classification** counts bins in each of the four [`MAGGIC` classes](Bin-Classification), not individual plasmids or viruses.
+- **Bacterial Confidence** combines completeness, contamination, closest-reference ANI and alignment fraction. It is not a genome quality grade.
+- **Antimicrobial Resistance** summarizes qualifying `AMRFinderPlus` hits and distinct classes. See [AMR gene profiling](AMR-Profiling) for the inclusion criteria.
+- **Top 10 Taxa** counts bins by the most specific available named rank from species back to phylum. A taxonomy string without a named rank in that range contributes to `Unclassified`; missing taxonomy is skipped. This is not a ranking by read abundance.
 
-The report includes the following sections:
+The report also includes class-specific tables and sequence quality summaries. [`MAGGIC` plots](MAGGIC-Plots) are optional. See [output locations](Usage-Examples#output-directory-structure).
 
-- **Chromosome Table**: Sortable `Chromosome_MAG` rows (see [[Bin-Classification]])
-- **Plasmid Table**: Sortable `Plasmid_MAG` and `Mixed_MAG` rows (see [[Plasmid-Virus-Metrics]])
-- **Virus Table**: Sortable `Virus_MAG` rows (see [[Plasmid-Virus-Metrics]])
-- **Sequence Quality Reports**: Read quality from `fastp` or `filtlong`
-- **MAGGIC Plots**: Diagnostic plots from `maggic-wand` (see [[MAGGIC-Plots]])
+## Files in `maggic_results/`
 
-## Output Files (`maggic_results` folder)
+| File | Contents |
+|---|---|
+| `maggic-results.tsv` | All bins and all 30 columns, including `Bin_Type` |
+| `maggic-results-chromosome.tsv` | `Chromosome_MAG` only, 15 columns |
+| `maggic-results-plasmid.tsv` | `Plasmid_MAG` and `Mixed_MAG`, 21 columns |
+| `maggic-results-virus.tsv` | `Virus_MAG` only, 14 columns |
+| `maggic-globalabundance.tsv` | [`CoverM` coverage](Coverage-and-Abundance) by bin (`Genome`) and sample |
+| `ALL_REFINED_BINS_QUALITY_REPORT.tsv` | Combined `Binette` quality reports |
 
-| File | Description |
-|------|-------------|
-| `maggic-results.tsv` | Full 30-column results table (all bins, all columns) |
-| `maggic-results-chromosome.tsv` | `Chromosome_MAG` bins only (15 columns) |
-| `maggic-results-plasmid.tsv` | `Plasmid_MAG` and `Mixed_MAG` bins (21 columns) |
-| `maggic-results-virus.tsv` | `Virus_MAG` bins only (14 columns) |
-| `maggic-globalabundance.tsv` | Merged `CoverM` coverage matrix (rows=bins, columns=samples) |
+The shorter tables **select bins by class, not by the presence of a prediction**. The [example bin](Reading-a-MAGGIC-Result#example-bin) appears in the chromosome table, which omits its plasmid and viral measurements. Read the full table to find all bins with those predictions. In each mobile-element table, `Length_Weighted_Score` refers to that table's prediction type.
 
-Each table excludes irrelevant columns so you see only fields appropriate for that bin type.
+## Column reference
 
-## Column Reference
+### Identity and [genome quality](Genome-Quality-and-Taxonomy)
 
-| Column | Source | Calculation |
-|--------|--------|-------------|
-| `Name` | `MAGGIC` bin name | Bin identifier from `Binette` quality report |
-| `Bacterial_Confidence` | `MAGGIC` | Assigned based on quality and taxonomy thresholds (see [[Bin-Classification]]) |
-| `Taxonomy` | `GTDB-Tk` `classify_wf` | Full GTDB taxonomy string from release232 classification |
-| `Completeness` | `Binette` quality report | `CheckM2` completion percentage |
-| `Contamination` | `Binette` quality report | `CheckM2` contamination percentage |
-| `Closest_Ref_ANI` | `GTDB-Tk` | Average nucleotide identity to closest reference genome |
-| `Closest_Ref_AF` | `GTDB-Tk` | Alignment fraction to closest reference genome |
-| `Genome_Size` | `Binette` quality report | Total bin length in base pairs |
-| `Total_Contigs` | `Binette` quality report | Number of contigs in the bin |
-| `GC_Content` | Not implemented yet in `MAGGIC` | NA (placeholder value) |
-| `N50` | `Binette` quality report | Contig N50 |
-| `Coding_Density` | `Binette` quality report | Fraction of bin annotated as coding |
-| `Plasmid_Fraction` | `Binette` quality report + `geNomad` `plasmid_summary.tsv` | Fraction of total contigs with plasmid_score >= 0.75 (uses `Binette` contig_count as denominator, not `plasmid_summary.tsv` row count) |
-| `Plasmid_Length_Weighted_Score` | `geNomad` `plasmid_summary.tsv` | Length-weighted mean plasmid_score: `sum(score_i * length_i) / sum(length_i)`. Falls back to simple mean if lengths unavailable. `PlasMAAG` approach (<a href="https://pubmed.ncbi.nlm.nih.gov/41639269/" target="_blank">Lindez *et al*. 2026</a>). In plasmid TSV output, column is renamed to `Length_Weighted_Score` |
-| `Virus_Length_Weighted_Score` | `geNomad` `virus_summary.tsv` | Length-weighted mean virus_score: `sum(score_i * length_i) / sum(length_i)`. Falls back to simple mean if lengths unavailable. In virus TSV output, column is renamed to `Length_Weighted_Score` |
-| `Plasmid_Signal_Uniformity` | `geNomad` `plasmid_summary.tsv` | How uniform the plasmid signal is across contigs. High if length-weighted score >= 0.9 AND min score >= 0.8; Medium if length-weighted score >= 0.7 AND min score >= 0.5; Low otherwise (see [[Plasmid-Virus-Metrics]]) |
-| `Virus_Count` | `geNomad` `virus_summary.tsv` | Number of viral/viral-like contigs (phages, proviruses, other MGEs) |
-| `High_Conf_Viruses` | `geNomad` `virus_summary.tsv` | Contigs with virus_score >= 0.9 AND FDR <= 10% |
-| `Virus_Signal_Uniformity` | `geNomad` `virus_summary.tsv` | How uniform the viral signal is across contigs. High if length-weighted score >= 0.9 AND min score >= 0.8 AND no proviruses; Medium if proviruses present with high scores, or length-weighted score >= 0.7 AND min score >= 0.5; Low otherwise. Proviruses (integrated prophages) reduce confidence from High to Medium (<a href="https://doi.org/10.1038/s41587-023-01953-y" target="_blank">Camargo *et al*. 2024</a>) |
-| `Provirus_Count` | `geNomad` `virus_summary.tsv` | Contigs with topology == `Provirus`; potentially physically integrated into the bin |
-| `Provirus_Fraction` | `geNomad` `virus_summary.tsv` | `provirus_count / virus_count` |
-| `Mobility_Potential` | `MAGGIC` | Pipe-separated evidence summary: `plasmid:High\|virus:Low\|proviruses:2\|mob:Relaxed,Mobilized` where `mob` types come from `geNomad` plasmid_summary.tsv. Components appended only if present; `none` if no MGE evidence |
-| `Virus_Taxonomy` | `geNomad` `virus_summary.tsv` | Semicolon-separated unique virus taxonomy strings |
-| `Plasmid_Count` | `geNomad` `plasmid_summary.tsv` | Number of plasmid contigs |
-| `High_Conf_Plasmids` | `geNomad` `plasmid_summary.tsv` | Contigs with plasmid_score >= 0.9 AND FDR <= 10% |
-| `Conjugation_Genes` | `geNomad` `plasmid_summary.tsv` | Semicolon-separated mobilization gene types |
-| `AMR_Gene_Count` | `AMRFinderPlus` | Number of hits with Type == "AMR" or Type == "STRESS" (excludes DISINFECTANT, HEAVY_METAL) |
-| `AMR_Classes` | `AMRFinderPlus` | Semicolon-separated unique AMR classes |
-| `AMR_Genes` | `AMRFinderPlus` | Semicolon-separated unique gene symbols |
+| Column | Source and interpretation |
+|---|---|
+| `Name` | Bin identifier used to join results. |
+| `Bin_Type` | [`MAGGIC` classification](Bin-Classification) using genome completeness and `geNomad` scores. `Virus_MAG` flags potential viral sequences for review; the [four examples](Bin-Classification#applying-the-rule) show how to interpret the labels. |
+| `Bacterial_Confidence` | `MAGGIC`'s High, Medium or Low bacterial assignment label. |
+| `Taxonomy` | `GTDB-Tk` bacterial classification string; a rank without a name is unassigned. |
+| `Completeness` | `CheckM2` estimate of genome completeness (%), via `Binette`. |
+| `Contamination` | `CheckM2` estimate of genome contamination (%), via `Binette`. |
+| `Closest_Ref_ANI` | `GTDB-Tk` average nucleotide identity to the closest reference (%). |
+| `Closest_Ref_AF` | `GTDB-Tk` alignment fraction for that comparison (0 to 1). |
+| `Genome_Size` | Total assembled bin length in base pairs, not an estimate of missing sequence. |
+| `Total_Contigs` | `Binette` contig count for the bin. |
+| `GC_Content` | Placeholder; reported as `NA`. |
+| `N50` | Contig length in bp at which contigs of that length or longer account for at least half the bin's assembled bases. |
+| `Coding_Density` | `Binette` fraction of sequence annotated as coding. |
+
+### [Plasmid and viral predictions](Plasmid-Virus-Metrics)
+
+| Column | Source and interpretation |
+|---|---|
+| `Plasmid_Fraction` | Number of plasmid scores ≥ 0.75 divided by `Total_Contigs`. |
+| `Plasmid_Length_Weighted_Score` | Mean reported plasmid score weighted by sequence length. |
+| `Plasmid_Signal_Uniformity` | `MAGGIC` label based on the weighted mean and lowest reported plasmid score. |
+| `Virus_Length_Weighted_Score` | Mean reported viral score weighted by sequence length. |
+| `Virus_Count` | Rows in the `geNomad` viral summary, including predicted proviral regions. |
+| `High_Conf_Viruses` | Viral predictions meeting the [individual score and FDR criteria](Plasmid-Virus-Metrics#additional-evidence-in-the-results-table). |
+| `Virus_Signal_Uniformity` | As for plasmids, but predicted proviral regions preclude High. |
+| `Provirus_Count` | Viral summary rows with topology `Provirus`. |
+| `Provirus_Fraction` | `Provirus_Count / Virus_Count`; `NA` if no viral predictions are available. |
+| `Mobility_Potential` | Available uniformity labels, positive provirus count and conjugation-associated types, separated by pipes. Not a transfer probability. |
+| `Virus_Taxonomy` | Distinct viral taxonomy strings reported by `geNomad`. |
+| `Plasmid_Count` | Rows in the `geNomad` plasmid summary, not a count of complete plasmids. |
+| `High_Conf_Plasmids` | Plasmid predictions meeting the individual score and FDR criteria. |
+| `Conjugation_Genes` | Distinct conjugation-associated types reported in the plasmid summary. |
+
+### [AMR gene profiling](AMR-Profiling)
+
+| Column | Source and interpretation |
+|---|---|
+| `AMR_Gene_Count` | Number of `AMR` or `STRESS` hits, including repeated symbols. |
+| `AMR_Classes` | Distinct classes among those hits. |
+| `AMR_Genes` | Distinct element symbols among those hits. |
+
+## Zero and unavailable measurements
+
+A present summary with no rows yields a count of zero. A missing summary yields `NA` for its counts. No usable scores means uniformity is not scored, not Low.
+
+**Missing plasmid summary:** `Plasmid_Fraction` can be zero when `Total_Contigs` is positive but the plasmid summary is missing. If `Plasmid_Count` is `NA`, do not interpret that zero as a negative result. With a missing or zero denominator, the fraction is `NA`. See [classification fallbacks](Bin-Classification#rounding-and-missing-measurements).

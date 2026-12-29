@@ -1,24 +1,12 @@
-Clone or download the repository and call `cpipes`:
+Run the local examples from your `MAGGIC` installation directory, where `./cpipes` is available. Check the [installation](Installation-Requirements), [database paths](Database-Requirements) and [workflow options](CLI-Reference) first. The examples use the `ahptainer` profile for `Apptainer`.
 
 ```bash
-./cpipes --pipeline maggic [options]
-```
-
-Or pull and run directly with `Nextflow`:
-
-```bash
-nextflow pull CFSAN-Biostatistics/maggic
-nextflow list
-nextflow info CFSAN-Biostatistics/maggic
-nextflow run CFSAN-Biostatistics/maggic --pipeline maggic --help
+./cpipes --pipeline maggic --help
 ```
 
 ## Default Run (Short-Read)
 
 ```bash
-cd /data/scratch/$USER
-mkdir nf-maggic
-cd nf-maggic
 ./cpipes \
     --pipeline maggic \
     --input /path/to/illumina/fastq/dir \
@@ -66,31 +54,31 @@ For example, with these files:
 - KB-02_mango_L002_R1.fastq.gz
 - KB-02_mango_L002_R2.fastq.gz
 
-To create two sample groups (`apple` and `mango`), split by underscore and group by the first 2 words (`--fq_filename_delim_idx 2`).
+With an underscore delimiter, `--fq_filename_delim_idx 2` retains the first two fields. The sample identifiers are `KB-01_apple` and `KB-02_mango`. Confirm the grouping before interpreting coverage by sample.
 
 All FASTQ files should have uniform naming patterns.
 
 ## Output Directory Structure
 
-All outputs are stored in the `--output` path. The MultiQC report is at `maggic-multiqc/CPIPES-Report_multiqc_report.html` (or `maggic_lr-multiqc/CPIPES-Report_multiqc_report.html` for long reads).
+Published files are under `--output`. Look for `*multiqc_report.html` in the workflow-specific `MultiQC` directory. Start with [the full results table](Results-Overview) for bin interpretation. Directory names follow the process names; available files depend on workflow and task completion.
 
 | Directory | Description |
 |-----------|-------------|
-| `fastp/` | Quality-filtered short-read FASTQ and JSON reports |
+| `fastp/` | Filtered short reads |
 | `filtlong/` | Quality-filtered long-read FASTQ |
 | `fastqc/` | Long-read quality control reports |
-| `megahit/` | Metagenome assemblies (short-read FASTA contigs) |
-| `flye/` | Metagenome assemblies (long-read FASTA contigs) |
-| `minimap2/` | Alignment BAM files |
-| `vamb/` | `VAMB` binning output |
-| `semibin2/` | `SemiBin2` binning output |
-| `metabat2/` | `MetaBat 2` binning output |
+| `megahit_assemble/` | Short-read assemblies |
+| `flye_assemble/` | Long-read assemblies |
+| `minimap2_align/` | Alignment BAM files |
+| `vamb_bin_def/` | `VAMB` bins |
+| `semibin2_seb/` | `SemiBin2` bins |
+| `metabat2/` | `MetaBAT 2` bins |
 | `binette/` | Consensus refined bins and quality reports |
-| `gtdbtk/` | Taxonomic classification results |
-| `genomad/` | Virus and plasmid detection results |
-| `amrfinderplus/` | AMR gene detection results |
-| `coverm_genome/` | Abundance/coverage tables |
+| `gtdbtk_classify_wf/` | Taxonomic classification results |
+| `genomad_endtoend/` | Virus and plasmid predictions |
+| `amrfinderplus_run/` | AMR gene profiling results from `AMRFinderPlus` |
+| `coverm_genome/` | [Coverage tables](Coverage-and-Abundance) |
 | `maggic_results/` | Aggregated results TSVs |
 | `table_summary/` | Summary tables |
-| `maggic-multiqc/` | **MultiQC** HTML report (short-read) |
-| `maggic_lr-multiqc/` | **MultiQC** HTML report (long-read) |
+| `maggic-multiqc/` | **`MultiQC`** HTML report (short-read) |
+| `maggic_lr-multiqc/` | **`MultiQC`** HTML report (long-read) |

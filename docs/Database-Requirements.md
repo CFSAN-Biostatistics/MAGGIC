@@ -1,17 +1,17 @@
-The following databases are required before running the pipeline. All paths must be provided via command-line options or configuration files:
+Both `MAGGIC` workflows require four reference databases. Provide the paths as workflow options or use the paths configured for your installation.
 
-- **`GTDB-Tk` reference database** (`--gtdbtk_classify_wf_data_path`): Taxonomic classification of MAGs.
-- **`CheckM2` database** (`--binette_checkm2_db`): Bin quality assessment in `Binette`.
-- **`geNomad` database** (`--genomad_db`): Viral and plasmid element detection.
-- **`AMRFinderPlus` database** (`--amrfinderplus_db`): Antimicrobial resistance gene profiling.
+| Database | Purpose | Workflow option |
+|---|---|---|
+| `GTDB-Tk` | Taxonomic assignment of bins | `--gtdbtk_classify_wf_data_path` |
+| `CheckM2` | Estimated genome completeness and contamination through `Binette` | `--binette_checkm2_db` |
+| `geNomad` | Plasmid and viral sequence predictions | `--genomad_db` |
+| `AMRFinderPlus` | AMR gene profiling, including stress-response hits | `--amrfinderplus_db` |
 
-Download all from [research.foodsafetyrisk.org](https://research.foodsafetyrisk.org/maggic/dbs/maggic_dbs.tar.bz2).
+The project lists a [database archive](https://research.foodsafetyrisk.org/maggic/dbs/maggic_dbs.tar.bz2). Verify its contents and versions against the installed tools.
 
-Once downloaded, uncompress and set UNIX paths in `workflows/conf/maggic.config` and `workflows/conf/maggic_lr.config`:
+Record the release or dated snapshot of each database, especially for paths named `latest`. A different reference set can change the closest taxonomic match or the annotations reported for the same sequence. A missing database is not evidence that a feature is absent.
 
-- `binette_checkm2_db = /path/to/maggic_dbs/checkm2/latest`
-- `gtdbtk_classify_wf_data_path = /path/to/gtdbtk/release232`
-- `genomad_db = /path/to/maggic_dbs/genomad/latest/genomad_db`
-- `amrfinderplus_db = /path/to/maggic_dbs/amrfinderplus/latest`
+For examples of database use and result interpretation, see:
 
-Setting database paths in the configuration file is the recommended approach, since it avoids specifying them via CLI on every run.
+- [Usage examples](Usage-Examples)
+- [Genome quality and taxonomy](Genome-Quality-and-Taxonomy)

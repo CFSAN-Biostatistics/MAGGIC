@@ -1,23 +1,24 @@
-`MAGGIC` profiles antimicrobial resistance genes using **AMRFinderPlus**, running on refined MAGs after binning and quality assessment.
+For AMR gene profiling, `MAGGIC` summarizes `AMRFinderPlus` hits for each refined bin. The summary includes both antimicrobial resistance and stress-response hits. [\[PMID 34135355\]](https://pubmed.ncbi.nlm.nih.gov/34135355/)
 
-## Output Columns
+## What the columns count
 
-| Column | Description |
-|--------|-------------|
-| `AMR_Gene_Count` | Number of hits with Type == "AMR" or Type == "STRESS" (excludes DISINFECTANT and HEAVY_METAL) |
-| `AMR_Classes` | Semicolon-separated unique AMR classes (e.g., `Beta-Lactam;Aminoglycoside`) |
-| `AMR_Genes` | Semicolon-separated unique gene symbols (e.g., `blaTEM-1;aadA`) |
+| Column | Interpretation in `maggic-results.tsv` |
+|---|---|
+| `AMR_Gene_Count` | Number of `AMRFinderPlus` rows with `Type` equal to `AMR` or `STRESS`. This is a hit count, not the number of distinct genes or antibiotics. |
+| `AMR_Classes` | Distinct reported `Class` values among those rows, separated by semicolons. |
+| `AMR_Genes` | Distinct reported `Element symbol` values among those rows, separated by semicolons. |
 
-## Database
+For example, if `AMRFinderPlus` reports three qualifying hits for two distinct gene symbols in a bin, `AMR_Gene_Count` is 3, but `AMR_Genes` lists only the two symbols. You can check `Type` in the original `AMRFinderPlus` table to distinguish stress-response hits from antibiotic resistance hits.
 
-`AMRFinderPlus` requires a local reference database. Set the path via `--amrfinderplus_db` or in `workflows/conf/maggic.config` (or `maggic_lr.config`):
+A zero count means the supplied file yielded no qualifying hits. A missing file gives `NA`. The lists can be `NA` when no symbols or classes were available, even if a hit was counted.
 
-```
-amrfinderplus_db = /path/to/maggic_dbs/amrfinderplus/latest
-```
+## Interpreting AMR gene profiles alongside plasmid predictions
 
-See [[Database-Requirements]] for download instructions.
+An AMR gene hit and a plasmid prediction in the same bin establish **co-occurrence at bin level**. The summary does not show whether the two occur on the same contig, whether the gene is on a plasmid or whether it can transfer. A gene hit alone does not demonstrate expression or a resistance phenotype.
 
-## MultiQC Integration
+`MultiQC` sums qualifying hits and reports distinct classes across bins. Use the [full results table](Results-Overview) for individual bins and the [AMR plots](MAGGIC-Plots#amr-gene-profiling) for recurring symbols and classes.
 
-The AMR summary appears in the `MultiQC` Data Summary cards and the Chromosome/Plasmid result tables. Total AMR gene counts and unique classes are aggregated across all bins.
+To review the database and the evidence for mobile elements, see:
+
+- [`AMRFinderPlus` database](Database-Requirements)
+- [Plasmid and virus metrics](Plasmid-Virus-Metrics)

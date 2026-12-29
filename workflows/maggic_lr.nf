@@ -278,19 +278,19 @@ workflow MAGGIC_LR {
             .set { ch_binette_input }
 
         ch_binette_input
-            .filter { meta, asm, all_bins -> 
+            .filter { meta, asm, all_bins ->
                 all_bins.size() >= 2
             }
             .set { ch_binette_passed }
 
         ch_binette_input
             .filter { meta, asm, all_bins ->
-                all_bins.size() < 2 
+                all_bins.size() < 2
             }
             .map { meta, asm, all_bins ->
                 [
                     meta.id,
-                    "${all_bins.size()}\tBins from at least two binners are required."
+                    "${all_bins.size()}\tInsufficient candidate bins for downstream refinement (minimum: 2)."
                 ]
             }
             .set { ch_binette_skipped }
@@ -314,7 +314,7 @@ workflow MAGGIC_LR {
                 binette_failed == null
             }
             .map { meta, reads, binette_failed ->
-                "${meta.id}\t>= 2\tBinette failed to created merged bins.\n"
+                "${meta.id}\t>= 2\tBinette did not produce any refined bins.\n"
             }
             .mix(
                 ch_binette_skipped
@@ -324,7 +324,7 @@ workflow MAGGIC_LR {
             )
             .collectFile(
                 name:     'FAILED_SAMPLES.tsv',
-                seed:     "Sample\tNumber of Binners Succeeded\tReason\n",
+                seed:     "Sample\tNumber of Candidate Bins\tReason\n",
                 newLine:  false
             )
             .map { skipped_samples ->
