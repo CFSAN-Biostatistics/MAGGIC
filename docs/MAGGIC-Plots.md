@@ -4,25 +4,25 @@ Set `--maggic_wand_run true` to include optional `MAGGIC-wand` figures in `Multi
 
 ### Quality Scatter
 
-See [bacterial confidence](Genome-Quality-and-Taxonomy#bacterial-assignment-confidence).
+In this example, several bins classified as `Chromosome_MAG` and `Mixed_MAG` exhibit genome completeness estimates approaching 100%, with less than 2% contamination. The shaded region highlights bins with estimated genome completeness ≥ 80% and contamination ≤ 5%.
 
 ![Quality Scatter](assets/quality_scatter.png)
 
 ### Quality ECDF
 
-The empirical cumulative distribution shows the fraction of bins at or below each completeness value, grouped by reported tool of origin.
+The empirical cumulative distribution function (ECDF) allows us to compare the distribution of estimated genome completeness among bins recovered by the three binning algorithms: `VAMB`, `SemiBin2` and `MetaBAT 2`.
 
 ![Quality ECDF](assets/quality_ecdf.png)
 
 ### Completeness vs Contig Count
 
-The horizontal axis shows contig count on a log scale.
+Examining genome completeness in relation to contig count allows us to compare the extent of assembly fragmentation among MAGs with similar genome completeness estimates. Contig counts are represented on a logarithmic scale.
 
 ![Completeness Contig Scatter](assets/completeness_contig_scatter.png)
 
 ## Taxonomic Diversity
 
-`MAGGIC-wand` sums bin coverage by taxonomic label within each sample and expresses the plotted totals as percentages. The denominator depends on the taxa retained in the panel, including any `Other` group. Samples with no positive total are omitted. These percentages are not raw [`CoverM` depths](Coverage-and-Abundance) or counts of organisms.
+To examine differences in taxonomic composition across samples, `MAGGIC-wand` groups bins classified as `Chromosome_MAG` by genus and species. For each sample, the [sequencing coverage estimates](Coverage-and-Abundance) of bins assigned to the same taxon are summed and expressed as a percentage of the total coverage represented in the corresponding plot.
 
 ### Genus Diversity
 
@@ -44,13 +44,13 @@ The horizontal axis shows contig count on a log scale.
 
 ### AMR Wordcloud
 
-Larger terms represent symbols reported in more bins.
+The word cloud highlights the most frequently identified AMR and stress-response genes, with the size of each gene symbol reflecting the number of bins in which it was identified.
 
 ![AMR Wordcloud](assets/amr_wordcloud.png)
 
 ### AMR Class Distribution
 
-Slices count reported class entries across bins. See [AMR gene profiling](AMR-Profiling).
+The distribution of AMR classes is based on the number of bins in which each class was identified. A bin containing genes associated with multiple classes contributes to each of the corresponding categories. See [AMR gene profiling](AMR-Profiling).
 
 ![AMR Class Donut](assets/amr_class_donut.png)
 

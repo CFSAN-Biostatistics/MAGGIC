@@ -2,7 +2,7 @@
 
 `MAGGIC` groups contigs from each metagenomic assembly into bins and reports the evidence for each bin's classification. A bin may represent part of a bacterial or archaeal genome, a nearly complete metagenome-assembled genome (MAG) or sequences associated with plasmids or viruses. Use `maggic` for short reads and `maggic_lr` for long reads.
 
-To interpret a report, start with [one example bin](Reading-a-MAGGIC-Result#example-bin). It is classified as chromosomal despite High plasmid signal uniformity and a viral score of 0.998. The example shows which sequences contribute to each measurement.
+To illustrate how these measurements can be interpreted together, we have included an [example of a reconstructed bin](Reading-a-MAGGIC-Result#example-bin) assigned to *Streptococcus thermophilus* that contains both a putative plasmid sequence and a predicted proviral region.
 
 To plan an analysis, see [From Reads to MAGs](From-Reads-to-MAGs) for the workflow and [Installation Requirements](Installation-Requirements) for setup.
 

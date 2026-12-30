@@ -13,7 +13,6 @@ process SEMIBIN2_SEB {
 
     output:
         tuple val(meta), path("${prefix}/*.csv")                   , emit: csv, optional: true
-        tuple val(meta), path("${prefix}/*.h5")                    , emit: model, optional: true
         tuple val(meta), path("${prefix}/*.tsv")                   , emit: tsv, optional: true
         tuple val(meta), path("${prefix}/output_bins/*.{fa,fa.gz}"), emit: bins, optional: true
         path "versions.yml"                                        , emit: versions
@@ -24,7 +23,10 @@ process SEMIBIN2_SEB {
     script:
         def args  = task.ext.args ?: ''
         def args2 = task.ext.args2 ?: ""
-        def bams = "${bam.join(' --input-bam ')}"
+        def bamFiles = bam instanceof Path ? [bam] : bam.toList()
+        def bams = bamFiles.collect { bamFile ->
+            "'" + bamFile.toString().replace("'", "'\"'\"'") + "'"
+        }.join(' ')
         prefix    = task.ext.prefix ?: "${meta.id}"
         """
         SemiBin2 \\

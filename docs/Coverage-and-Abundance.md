@@ -1,23 +1,16 @@
 ## Two uses of coverage
 
-`MAGGIC` uses contig coverage across samples to help [group contigs into bins](Multi-Sample-Binning). After refinement it uses `CoverM` to measure how reads from each sample align to the recovered bins. The second calculation produces `maggic-globalabundance.tsv`. Limiting the samples used for binning does not limit the final matrix to those samples. [\[PMID 40193404\]](https://pubmed.ncbi.nlm.nih.gov/40193404/)
+In `MAGGIC`, we use sequencing coverage at two stages of the analysis. We first use contig coverage during [multi-sample binning](Multi-Sample-Binning). Then, in a separate process, `MAGGIC` uses `CoverM` to estimate the coverage of each reconstructed bin across all samples for which an assembly was generated. These estimates are reported in `maggic-globalabundance.tsv`. [\[PMID 40193404\]](https://pubmed.ncbi.nlm.nih.gov/40193404/)
 
 ## Reading the coverage matrix
 
-Despite the column name `Genome`, each row represents a bin. Match its identifier to `Name` in `maggic-results.tsv`. Each subsequent column represents a sample. Read across a row to compare coverage of **the same bin** in different samples.
+Each row represents a bin from a particular sample, identified in the `Genome` column (for example, `Genome1_bin1` or `Genome1_bin2`). Each subsequent column represents a sample. Read across a row to compare coverage of **the same bin** in different samples.
 
-| Observation | What it means |
-|---|---|
-| A bin was recovered from a sample | That sample's assembly yielded the bin. |
-| Another sample has positive coverage for the bin | Reads from that sample aligned to the bin under the configured mapping and coverage criteria. It need not have yielded its own bin with that assignment. |
-| Coverage is zero | `CoverM` reported zero under the run's criteria. This can include insufficient breadth of coverage and does not establish biological absence. |
-| A measurement is missing | No value is available for comparison. Do not replace it with a measured zero. |
+By default, `MAGGIC` uses `CoverM`'s `trimmed_mean` method to estimate the average sequencing depth of each bin, excluding the lowest and highest 5% of per-base coverage values.
 
-## Default units
+`CoverM` also excludes the first and last 75 bp of each contig. Reads must cover at least 10% of the remaining sequence for `CoverM` to report a nonzero coverage estimate.
 
-Both workflows request `trimmed_mean` by default. `CoverM` averages read depth across positions after trimming the lower and upper tails of the depth distribution (5th and 95th percentile settings). The configured minimum covered fraction is 10%. Depth describes how many reads cover a position, not the percentage of all reads assigned to a bin.
-
-A value of 10 under this setting represents roughly 10-fold trimmed mean depth, not 10% of the community. Values across a column need not sum to 100. Differences in sequencing depth and similarity between references can affect comparisons. Verify the method and filters used for the run before interpreting the units.
+For example, a coverage value of 10 represents an estimated average sequencing depth of approximately 10× for that bin in the corresponding sample. Differences in sequencing depth across samples and sequence similarity among closely related genomes should be considered when comparing these estimates.
 
 The [taxonomic plots](MAGGIC-Plots#taxonomic-diversity) can rescale grouped coverage within a sample. Those percentages have a different denominator from the raw matrix. The `MultiQC` **Top 10 Taxa** summary instead counts recovered bins.
 

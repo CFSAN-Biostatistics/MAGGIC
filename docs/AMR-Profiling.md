@@ -1,9 +1,9 @@
-For AMR gene profiling, `MAGGIC` summarizes `AMRFinderPlus` hits for each refined bin. The summary includes both antimicrobial resistance and stress-response hits. [\[PMID 34135355\]](https://pubmed.ncbi.nlm.nih.gov/34135355/)
+By default, `MAGGIC` uses NCBI's `AMRFinderPlus` with the `--plus` option to screen each reconstructed bin for antimicrobial resistance and stress-response genes. [\[PMID 34135355\]](https://pubmed.ncbi.nlm.nih.gov/34135355/)
 
 ## What the columns count
 
 | Column | Interpretation in `maggic-results.tsv` |
-|---|---|
+| --- | --- |
 | `AMR_Gene_Count` | Number of `AMRFinderPlus` rows with `Type` equal to `AMR` or `STRESS`. This is a hit count, not the number of distinct genes or antibiotics. |
 | `AMR_Classes` | Distinct reported `Class` values among those rows, separated by semicolons. |
 | `AMR_Genes` | Distinct reported `Element symbol` values among those rows, separated by semicolons. |
@@ -14,7 +14,9 @@ A zero count means the supplied file yielded no qualifying hits. A missing file 
 
 ## Interpreting AMR gene profiles alongside plasmid predictions
 
-An AMR gene hit and a plasmid prediction in the same bin establish **co-occurrence at bin level**. The summary does not show whether the two occur on the same contig, whether the gene is on a plasmid or whether it can transfer. A gene hit alone does not demonstrate expression or a resistance phenotype.
+`MAGGIC` reports both predictions by bin; to check whether they occur on the same contig, compare `Contig id` in the `AMRFinderPlus` report with `seq_name` in the `geNomad` plasmid summary.
+
+Additional evidence would be necessary to establish gene transferability or phenotypic resistance.
 
 `MultiQC` sums qualifying hits and reports distinct classes across bins. Use the [full results table](Results-Overview) for individual bins and the [AMR plots](MAGGIC-Plots#amr-gene-profiling) for recurring symbols and classes.
 

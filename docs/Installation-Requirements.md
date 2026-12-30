@@ -2,9 +2,9 @@
 
 1. **`Nextflow`**: `MAGGIC` requires 25.10.2 or later. The documented `MAGGIC` environment uses 25.10.5.
     - Make the `nextflow` binary executable (`chmod 755 nextflow`) and ensure it is available in your `$PATH`.
-    - If your existing `JAVA` install does not support the newest `Nextflow` version, use Amazon's `JAVA` (OpenJDK): [Corretto](https://docs.aws.amazon.com/corretto/latest/corretto-21-ug/downloads-list.html).
+    - If your current `Java` installation does not support the latest version of `Nextflow`, use Amazon's distribution of `OpenJDK`, [Corretto](https://docs.aws.amazon.com/corretto/latest/corretto-21-ug/downloads-list.html).
 
-2. **Container or package manager**: One of `micromamba`, `docker`, `singularity`, or `apptainer` installed and available in `$PATH`.
+2. **Container or package manager**: One of `micromamba`, `docker`, `singularity` or `apptainer` must be installed and available in `$PATH`.
     - To install `micromamba`, follow these [installation steps](https://mamba.readthedocs.io/en/latest/installation/micromamba-installation.html#linux-and-macos).
     - Just the `curl` step is sufficient for running workflows.
     - After installation, upgrade to at least version `2.3.2`:
@@ -14,13 +14,13 @@
     micromamba self-update -c conda-forge
     ```
 
-3. **Note**: Due to testing priority, only container (`apptainer`, `singularity`) based workflow has been fully validated. Please [report issues via GitHub](https://github.com/CFSAN-Biostatistics/MAGGIC/issues) if you encounter failures.
+3. **Note**: Currently, only container-based execution using `Apptainer` or `Singularity` has been fully validated. Please [report issues via GitHub](https://github.com/CFSAN-Biostatistics/MAGGIC/issues) if you encounter failures.
 
 4. **Hardware guidance**: Plan for 20 CPU cores and 128 GB of memory. Actual requirements depend on input size and the selected tools. Check [database requirements](Database-Requirements) before running either workflow.
 
 ## Computational Resources
 
-The default CPU limit is 20. Individual tasks may request fewer CPUs depending on the tool and active profile. To specify a different CPU limit, use `--max_cpus`:
+By default, `MAGGIC` requests up to 20 CPUs per task on the first attempt. Retries may request more. To change the initial limit, use `--max_cpus`. The `ahptainer` profile in this example requires `Apptainer` and `SLURM`.
 
 ```bash
 ./cpipes \
@@ -34,7 +34,7 @@ The default CPU limit is 20. Individual tasks may request fewer CPUs depending o
 
 ## Runtime Profiles
 
-Run the workflow on different compute environments by specifying a profile:
+You can run `MAGGIC` in different computational environments by specifying the appropriate `Nextflow` profile:
 
 ```bash
 ./cpipes \

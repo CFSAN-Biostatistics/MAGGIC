@@ -13,9 +13,7 @@ For example, a MAG assigned to a bacterial species may also contain a contig pre
 | Prediction strength | Plasmid and viral scores, prediction counts, uniformity and proviral context | [Strength and consistency](Plasmid-Virus-Metrics) among the sequences scored |
 | Prediction fractions | Plasmid fraction and provirus fraction | Qualifying plasmid predictions among **all bin contigs**, or proviral regions among **all viral predictions** |
 
-[Bin type](Bin-Classification) is a separate summary. Start with `maggic-results.tsv` to see all measurements, including predictions that do not determine the label. The shorter tables omit some of these columns.
-
-Use the [coverage matrix](Coverage-and-Abundance) for sample comparisons. Use the [AMR gene profiling results](AMR-Profiling) to describe reported hits, not to infer a resistance phenotype or the location of a gene on a plasmid.
+The consolidated results in `maggic-results.tsv` allow us to examine these measurements together with the [AMR gene profiles](AMR-Profiling) of individual bins, irrespective of their final [bin classification](Bin-Classification). We can then compare the [sequencing coverage of each bin across samples](Coverage-and-Abundance) using `maggic-globalabundance.tsv`.
 
 Choose a starting point for interpreting a run:
 

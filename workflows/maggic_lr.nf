@@ -56,7 +56,7 @@ include { MULTIQC                    } from "${params.modules}${params.fs}multiq
 */
 
 def reads_platform = 0
-def strata_size = (params.strata_size ?: 15)
+def strata_size = params.strata_size?.toString()
 def abn_key = "${params.pipeline}-GlobalAbundance"
 def res_key = "${params.pipeline}-Results"
 def skip_key = "${params.pipeline}-SkippedBins"
@@ -66,10 +66,32 @@ def virus_key = "${params.pipeline}-Results-Virus"
 
 reads_platform += (params.input ? 1 : 0)
 
-if (reads_platform < 1 || reads_platform == 0) {
-    stopNow("Please mention at least one absolute path to input folder which contains\n" +
-            "FASTQ files sequenced using the --input option.\n" +
-        "Ex: --input (Illumina or Generic short reads in FASTQ format)")
+if (reads_platform < 1) {
+    stopNow("Please provide the absolute path to the folder containing Oxford Nanopore or PacBio\n" +
+            "long reads in FASTQ format. Example: --input /path/to/fastq")
+}
+
+if (!params.minimap2_bam_format) {
+    stopNow("MAGGIC requires sorted BAM files for binning. Please use --minimap2_bam_format true.")
+}
+
+if (params.multi_sample_strata && (!strata_size?.isInteger() || strata_size.toInteger() < 1)) {
+    stopNow("Please provide a positive integer for --strata_size. Example: --strata_size 15")
+}
+
+def flye_platform = 0
+flye_platform += (params.flye_pacbio_raw  ? 1 : 0)
+flye_platform += (params.flye_pacbio_corr ? 1 : 0)
+flye_platform += (params.flye_pacbio_hifi ? 1 : 0)
+flye_platform += (params.flye_nano_raw    ? 1 : 0)
+flye_platform += (params.flye_nano_corr   ? 1 : 0)
+flye_platform += (params.flye_nano_hq     ? 1 : 0)
+
+if (flye_platform != 1) {
+    stopNow("Please select exactly one Flye read type:\n" +
+            "    --flye_pacbio_raw, --flye_pacbio_corr, --flye_pacbio_hifi,\n" +
+            "    --flye_nano_raw, --flye_nano_corr or --flye_nano_hq.\n" +
+            "For PacBio HiFi reads, use --flye_pacbio_hifi true.")
 }
 
 // MetaDecoder requires container runtime (singularity or docker)
@@ -243,10 +265,12 @@ workflow MAGGIC_LR {
 
         MINIMAP2_ALIGN.out.bam
             .groupTuple()
+            .map { meta, bams -> [ meta, bams.sort(false) { it.fileName.name } ] }
             .set { ch_mm2_all_aligned }
 
         MINIMAP2_ALIGN.out.bai
             .groupTuple()
+            .map { meta, bais -> [ meta, bais.sort(false) { it.fileName.name } ] }
             .set { ch_mm2_all_aligned_bai }
 
         VAMB_BIN_DEF(
@@ -471,10 +495,7 @@ workflow MAGGIC_LR {
                 .set { software_versions }
 
             ch_multiqc
-                .mix(
-                    MAGGIC_RESULTS.out.mqc_yml,
-                    MAGGIC_WAND.out.plots_mqc
-                )
+                .mix( MAGGIC_WAND.out.plots_mqc )
                 .set { ch_multiqc }
         }
 
@@ -508,6 +529,7 @@ workflow MAGGIC_LR {
         DUMP_SOFTWARE_VERSIONS (
             software_versions
                 .mix(
+                    FASTQC.out.versions.ifEmpty(null),
                     FILTLONG.out.versions.ifEmpty(null),
                     FLYE_ASSEMBLE.out.versions.ifEmpty(null),
                     MINIMAP2_ALIGN.out.versions.ifEmpty(null),
@@ -529,6 +551,7 @@ workflow MAGGIC_LR {
         MULTIQC(
             ch_multiqc
                 .mix(
+                    MAGGIC_RESULTS.out.mqc_yml,
                     TABLE_SUMMARY.out.mqc_yml,
                     DUMP_SOFTWARE_VERSIONS.out.mqc_yml,
                     ch_fqc_mqc

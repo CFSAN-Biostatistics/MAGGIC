@@ -1,4 +1,4 @@
-Use the selector for your read type. `--help` lists the available topics; `--help <topic>` shows the options for one tool. Separate multiple topics with commas and no spaces.
+Specify `--pipeline maggic` for short-read data or `--pipeline maggic_lr` for long-read data. `--help` lists the available topics; `--help <topic>` shows the options for one tool. Separate multiple topics with commas and no spaces.
 
 ```bash
 ./cpipes --pipeline maggic --help
@@ -29,11 +29,12 @@ Use the selector for your read type. `--help` lists the available topics; `--hel
 | Option | Purpose |
 |---|---|
 | `--input`, `--output` | Input FASTQ directory and destination for published files. See [usage examples](Usage-Examples). |
-| `--multi_sample_strata`, `--strata_size` | Use a subset of read sets for binning (default `true`, up to `15`). See [multi-sample binning](Multi-Sample-Binning). |
+| `--multi_sample_strata`, `--strata_size` | With `--multi_sample_strata true` (default), `MAGGIC` selects 15 samples for [multi-sample binning](Multi-Sample-Binning), or all eligible samples if fewer are available. `--strata_size` accepts any positive integer, including values above 15. |
+| `--minimap2_bam_format` | Must be `true` (default). Both workflows require sorted BAM files and their indexes for binning. |
 | `--maggic_wand_run` | Generate optional [plots](MAGGIC-Plots); default `false`. |
 | `--coverm_genome_methods` | Coverage statistic for the final matrix; default `trimmed_mean`. The final matrix uses the second column of each `CoverM` file. See [coverage units](Coverage-and-Abundance). |
 
-Both workflows use the same fixed 50% [classification threshold](Bin-Classification) and [bacterial confidence criteria](Genome-Quality-and-Taxonomy#bacterial-assignment-confidence). These are not workflow options. `Binette`'s refinement settings govern a separate step.
+Both workflows use the same fixed 50% [classification threshold](Bin-Classification) and [bacterial confidence criteria](Genome-Quality-and-Taxonomy#bacterial-assignment-confidence). These criteria cannot be changed from the command line and are independent of the parameters used by `Binette` during bin refinement.
 
 Before running either workflow, check:
 

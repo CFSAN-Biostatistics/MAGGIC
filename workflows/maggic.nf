@@ -55,7 +55,7 @@ include { MULTIQC                    } from "${params.modules}${params.fs}multiq
 */
 
 def reads_platform = 0
-def strata_size = (params.strata_size ?: 15)
+def strata_size = params.strata_size?.toString()
 def abn_key = "${params.pipeline}-GlobalAbundance"
 def res_key = "${params.pipeline}-Results"
 def skip_key = "${params.pipeline}-SkippedBins"
@@ -65,10 +65,18 @@ def virus_key = "${params.pipeline}-Results-Virus"
 
 reads_platform += (params.input ? 1 : 0)
 
-if (reads_platform < 1 || reads_platform == 0) {
+if (reads_platform < 1) {
     stopNow("Please mention at least one absolute path to input folder which contains\n" +
             "FASTQ files sequenced using the --input option.\n" +
         "Ex: --input (Illumina or Generic short reads in FASTQ format)")
+}
+
+if (!params.minimap2_bam_format) {
+    stopNow("MAGGIC requires sorted BAM files for binning. Please use --minimap2_bam_format true.")
+}
+
+if (params.multi_sample_strata && (!strata_size?.isInteger() || strata_size.toInteger() < 1)) {
+    stopNow("Please provide a positive integer for --strata_size. Example: --strata_size 15")
 }
 
 // MetaDecoder requires container runtime (singularity or docker)
@@ -204,10 +212,12 @@ workflow MAGGIC {
 
         MINIMAP2_ALIGN.out.bam
             .groupTuple()
+            .map { meta, bams -> [ meta, bams.sort(false) { it.fileName.name } ] }
             .set { ch_mm2_all_aligned }
 
         MINIMAP2_ALIGN.out.bai
             .groupTuple()
+            .map { meta, bais -> [ meta, bais.sort(false) { it.fileName.name } ] }
             .set { ch_mm2_all_aligned_bai }
 
         VAMB_BIN_DEF(
@@ -432,10 +442,7 @@ workflow MAGGIC {
                 .set { software_versions }
 
             ch_multiqc
-                .mix(
-                    MAGGIC_RESULTS.out.mqc_yml,
-                    MAGGIC_WAND.out.plots_mqc
-                )
+                .mix( MAGGIC_WAND.out.plots_mqc )
                 .set { ch_multiqc }
         }
 
@@ -490,6 +497,7 @@ workflow MAGGIC {
         MULTIQC(
             ch_multiqc
                 .mix(
+                    MAGGIC_RESULTS.out.mqc_yml,
                     TABLE_SUMMARY.out.mqc_yml,
                     DUMP_SOFTWARE_VERSIONS.out.mqc_yml
                 )
@@ -554,7 +562,7 @@ def help() {
         '--help metabat2'               : 'Show metabat2 CLI options'
     ]
 
-    fastpAdapterHelp['--fastp_use_custom_adapaters'] = "Use custom adapter FASTA with fastp on top of " +
+    fastpAdapterHelp['--fastp_use_custom_adapters'] = "Use custom adapter FASTA with fastp on top of " +
         "built-in adapter sequence auto-detection. Enabling this option will attempt to find and remove " +
         "all possible Illumina adapter and primer sequences but will make the workflow run slow. " +
         "Default: ${params.fastp_use_custom_adapters}"
